@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>SmartKids – Unlock your dream university</title><link rel="icon" href="/assets/mark.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css"></head>
+<body data-page="home">
+<main class="wrap">
+<section class="hero">
+  <p class="eyebrow">SmartKids</p>
+  <h1>Unlock your<br>dream university.</h1>
+  <p class="lead">Clear lessons and supportive teachers, wherever you start. Pick a course and study at your own pace.</p>
+  <div class="cta"><a class="btn btn-primary" href="/search.html">Explore courses</a><a class="link" href="/login.html?tab=register">Create an account</a></div>
+  <div class="hero-art"><img src="/assets/character.png" alt="Prof. Otter, the SmartKids mascot"></div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><p class="eyebrow">Recommended</p><h2>Start with the best.</h2></div><a class="link" href="/search.html">View all courses</a></div>
+  <div class="grid3" id="rec"></div>
+</section>
+
+<section class="section">
+  <div class="cols3">
+    <div><h3>Always up to date.</h3><p>Our content follows the latest exam requirements, so you study what actually matters.</p></div>
+    <div><h3>Double the study time.</h3><p>Maximum flexibility and value, with extra time to review every lesson at your own pace.</p></div>
+    <div><h3>Delivered to your door.</h3><p>Free textbook delivery and PDF files come with every course, so you can focus on results.</p></div>
+  </div>
+</section>
+
+<section class="band"><div class="stats">
+  <div><strong id="sCourses">–</strong><p>Courses ready today</p></div><div><strong id="sStudents">–</strong><p>Students learning</p></div>
+  <div><strong id="sCats">–</strong><p>Subject areas</p></div><div><strong id="sRate">–</strong><p>Average rating</p></div></div></section>
+
+<section class="cta-tile"><h2>Your dream university starts here.</h2><p class="lead">Join SmartKids and find the course that fits your goal.</p>
+  <a class="btn btn-primary" href="/login.html?tab=register">Get started</a></section>
+</main>
+<script src="/js/app.js"></script>
+<script>
+(async()=>{
+  const [s,cs]=await Promise.all([SK.api('/stats'),SK.api('/courses')]);
+  sCourses.textContent=s.courses; sStudents.textContent=s.students; sCats.textContent=s.categories; sRate.textContent=s.rating||'–';
+  rec.innerHTML=cs.slice(0,3).map(c=>`<a class="item" href="/description.html?id=${encodeURIComponent(c.id)}">${SK.thumb(c)}
+    <div class="body"><span class="badge">${SK.esc(c.category)}</span><h3>${SK.esc(c.name)}</h3><div class="small muted">${SK.esc(c.instructor)}</div>
+    <div class="row">${SK.stars(c.rating)}<span class="price">${SK.baht(c.price)}</span></div></div></a>`).join('');
+})().catch(()=>{rec.innerHTML='<p class="muted">Could not load courses. Is the server running?</p>'});
+</script></body></html>

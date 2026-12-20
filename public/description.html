@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>SmartKids – Course details</title><link rel="icon" href="/assets/mark.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css"></head>
+<body data-page="detail">
+<main class="wrap page" id="box"><a class="crumb" href="/search.html">Courses</a></main>
+<script src="/js/app.js"></script>
+<script>
+/* Public web service: Wikipedia REST API (no key, CORS enabled). Fails silently if offline. */
+async function wiki(name){
+  const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),6000);
+  try{
+    const s=await (await fetch('https://en.wikipedia.org/w/rest.php/v1/search/title?limit=1&q='+encodeURIComponent(name),{signal:ctl.signal})).json();
+    const key=s.pages&&s.pages[0]&&s.pages[0].key; if(!key) return null;
+    const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(key),{signal:ctl.signal}); if(!r.ok) return null;
+    const d=await r.json(); const url=d.content_urls&&d.content_urls.desktop&&d.content_urls.desktop.page;
+    if(d.type!=='standard'||!d.extract||!String(url).startsWith('https://en.wikipedia.org/')) return null;
+    return {title:d.title,text:d.extract,url};
+  }catch{return null}finally{clearTimeout(t)}
+}
+(async()=>{
+  const id=new URLSearchParams(location.search).get('id'), box=document.getElementById('box');
+  try{
+    const c=await SK.api('/courses/'+encodeURIComponent(id||''));
+    document.title='SmartKids – '+c.name;
+    const ch=c.chapters.split('\n').map(s=>s.trim()).filter(Boolean);
+    box.insertAdjacentHTML('beforeend',`
+      <div class="d-head"><div><p class="eyebrow">${SK.esc(c.category)}</p><h1>${SK.esc(c.name)}</h1>
+        <p class="lead">${SK.esc(c.description)}</p>
+        <div class="d-buy"><span class="price">${SK.baht(c.price)}</span><button class="btn btn-primary" id="buy">Buy</button></div></div>
+        ${SK.thumb(c)}</div>
+      <div class="facts"><div><small>Rating</small><strong>${c.rating==null?'–':c.rating+' / 5'}</strong></div>
+        <div><small>Instructor</small><strong>${SK.esc(c.instructor)}</strong></div>
+        <div><small>Chapters</small><strong>${ch.length||'–'}</strong></div>
+        <div><small>Released</small><strong>${SK.esc(c.release_date||'–')}</strong></div></div>
+      ${ch.length?`<section class="section"><h2>What you'll learn.</h2><ol class="units">${ch.map((x,i)=>`<li style="--i:${Math.min(i,8)}"><small>Chapter ${i+1}</small><span>${SK.esc(x)}</span></li>`).join('')}</ol></section>`:''}
+      ${c.perfect_for?`<section class="for"><p class="eyebrow">Perfect for</p><p>${SK.esc(c.perfect_for)}</p></section>`:''}
+      <section class="about-sub" id="wiki" hidden></section>
+      <p class="small muted" style="margin-top:40px">Course ID ${SK.esc(c.id)}</p>`);
+    document.getElementById('buy').onclick=()=>{ if(!SK.user) return location.href='/login.html?next='+encodeURIComponent(location.pathname+location.search);
+      SK.toast('Added to your courses. Payment is coming soon.'); };
+    const w=await wiki(c.name);
+    if(w){const el=document.getElementById('wiki');
+      el.innerHTML=`<h2>About ${SK.esc(w.title)}.</h2><p>${SK.esc(w.text)}</p><p class="src">Source: <a class="link" href="${SK.esc(w.url)}" target="_blank" rel="noopener">Wikipedia</a></p>`; el.hidden=false;}
+  }catch(e){box.insertAdjacentHTML('beforeend','<div class="empty"><h3>Course not found</h3><p><a class="link" href="/search.html">Browse all courses</a></p></div>')}
+})();
+</script></body></html>

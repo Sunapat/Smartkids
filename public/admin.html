@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>SmartKids – Course management</title><link rel="icon" href="/assets/mark.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css"></head>
+<body data-page="admin">
+<main class="wrap page">
+  <div class="admin-bar"><div><h1>Courses.</h1><p class="lead" id="count" style="margin-top:10px"></p></div>
+    <button class="btn btn-primary" onclick="openForm()">Add course</button></div>
+  <div class="table-wrap"><table><thead><tr><th>Course</th><th>ID</th><th>Category</th><th>Price</th><th>Rating</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</main>
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><form class="modal" id="form">
+  <h2 id="mt">Add course</h2>
+  <div class="two">
+    <label class="field"><span>Course name (max 50)</span><input class="input" name="name" maxlength="50" required></label>
+    <label class="field"><span>Instructor (max 50)</span><input class="input" name="instructor" maxlength="50" required></label>
+    <label class="field"><span>Price in baht (whole number)</span><input class="input" type="number" name="price" min="0" step="1" required placeholder="2990"></label>
+    <label class="field"><span>Release date</span><input class="input" type="date" name="release_date"></label>
+    <label class="field"><span>Category (max 20)</span><input class="input" name="category" maxlength="20" required list="cats"><datalist id="cats"></datalist></label>
+    <label class="field"><span>Rating, 0.0 to 5.0 (optional)</span><input class="input" type="number" name="rating" min="0" max="5" step="0.1" placeholder="4.5"></label>
+  </div>
+  <label class="field"><span>Description (max 200)</span><textarea class="input" name="description" maxlength="200" rows="3"></textarea><div class="hint"></div></label>
+  <label class="field"><span>Chapters covered (one per line, max 500)</span><textarea class="input" name="chapters" maxlength="500" rows="4"></textarea><div class="hint"></div></label>
+  <div class="two">
+    <label class="field"><span>Image URL (max 200, must be unique)</span><input class="input" type="url" name="image_url" maxlength="200" placeholder="https://..."></label>
+    <label class="field"><span>Perfect for (max 500)</span><textarea class="input" name="perfect_for" maxlength="500" rows="2"></textarea></label>
+  </div>
+  <div class="error" role="alert" id="err"></div>
+  <div class="actions"><button type="button" class="btn btn-ghost" onclick="closeForm()">Cancel</button><button class="btn btn-primary" id="save">Create course</button></div>
+</form></div>
+<script src="/js/app.js"></script>
+<script>
+const $=id=>document.getElementById(id); let editId=null, list=[];
+document.addEventListener('sk:ready',()=>{ if(!SK.user||SK.user.role!=='admin') return location.replace('/admin-login.html'); load(); });
+async function load(){
+  list=await SK.api('/courses'); $('count').textContent=list.length+(list.length===1?' course':' courses');
+  $('cats').innerHTML=[...new Set(list.map(c=>c.category))].map(c=>`<option value="${SK.esc(c)}">`).join('');
+  $('rows').innerHTML=list.map(c=>`<tr><td class="name">${SK.esc(c.name)}</td><td class="muted">${SK.esc(c.id)}</td><td>${SK.esc(c.category)}</td>
+    <td>${SK.baht(c.price)}</td><td>${c.rating==null?'–':c.rating}</td>
+    <td class="act"><button class="btn btn-ghost btn-sm" onclick="openForm('${SK.esc(c.id)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="del('${SK.esc(c.id)}')">Delete</button></td></tr>`).join('')
+    ||'<tr><td colspan="6" class="muted" style="text-align:center;padding:40px">No courses yet.</td></tr>';
+}
+const F=()=>$('form');
+function hints(){F().querySelectorAll('textarea').forEach(t=>{const h=t.parentElement.querySelector('.hint');if(h)h.textContent=t.value.length+'/'+t.maxLength;})}
+F().addEventListener('input',hints);
+function openForm(id){
+  editId=id||null; F().reset(); $('err').textContent='';
+  $('mt').textContent=id?`Edit ${id}`:'Add course'; $('save').textContent=id?'Save changes':'Create course';
+  if(id){const c=list.find(x=>x.id===id); for(const [k,v] of Object.entries(c)) if(F().elements[k]) F().elements[k].value=v??'';}
+  hints(); $('ov').classList.add('open'); F().elements.name.focus();
+}
+function closeForm(){$('ov').classList.remove('open')}
+$('ov').addEventListener('mousedown',e=>{if(e.target===$('ov'))closeForm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
+F().addEventListener('submit',async e=>{e.preventDefault(); $('err').textContent=''; $('save').disabled=true;
+  try{ const d=Object.fromEntries(new FormData(F()));
+    await SK.api(editId?'/courses/'+encodeURIComponent(editId):'/courses',editId?'PUT':'POST',d);
+    closeForm(); await load(); SK.toast(editId?'Course updated':'Course created');
+  }catch(x){$('err').textContent=x.message} $('save').disabled=false;});
+async function del(id){
+  const c=list.find(x=>x.id===id); if(!confirm(`Delete "${c.name}"? This cannot be undone.`)) return;
+  try{await SK.api('/courses/'+encodeURIComponent(id),'DELETE'); await load(); SK.toast('Course deleted');}catch(x){SK.toast(x.message)}
+}
+</script></body></html>

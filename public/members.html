@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>SmartKids – Team</title><link rel="icon" href="/assets/mark.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css"></head>
+<body data-page="members">
+<main class="wrap page"><div class="page-head"><h1>The team.</h1><p class="lead">The students who designed and built SmartKids.</p></div>
+  <div class="members" id="m"></div></main>
+<script src="/js/app.js"></script>
+<script>
+/* EDIT HERE: replace with your real team details */
+const TEAM=[
+  {name:'Member One',role:'Backend and database, Frontend and UI'},
+  {name:'Member Two',role:'Frontend and UI, Website designer'},
+  {name:'Member Three',role:'Admin dashboard'}
+];
+m.innerHTML=TEAM.map(t=>`<div class="member"><div class="av">${SK.esc(t.name[0])}</div><h3>${SK.esc(t.name)}</h3>
+  <div class="small" style="margin-top:6px;color:var(--link)">${SK.esc(t.role)}</div></div>`).join('');
+</script></body></html>

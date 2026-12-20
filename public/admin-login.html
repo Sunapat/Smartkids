@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>SmartKids – Admin login</title><link rel="icon" href="/assets/mark.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css"></head>
+<body data-page="admin-login">
+<main class="wrap"><form class="auth" id="f">
+  <img src="/assets/admin.png" alt="" style="height:76px;width:auto;margin:0 auto 14px"><h1>Admin.</h1>
+  <label class="field"><span>Username</span><input class="input" name="username" autocomplete="username" required></label>
+  <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>
+  <div class="error" role="alert"></div><button class="btn btn-primary">Log in</button>
+  <p class="center small muted" style="margin-top:22px"><a class="link" href="/login.html">Student login</a></p></form></main>
+<script src="/js/app.js"></script>
+<script>
+f.addEventListener('submit',async e=>{e.preventDefault();const err=f.querySelector('.error'),b=f.querySelector('button');err.textContent='';b.disabled=true;
+  try{await SK.api('/auth/admin-login','POST',Object.fromEntries(new FormData(f)));location.href='/admin.html'}catch(x){err.textContent=x.message;b.disabled=false}});
+</script></body></html>

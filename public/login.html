@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>SmartKids – Log in</title><link rel="icon" href="/assets/mark.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css"></head>
+<body data-page="login">
+<main class="wrap"><div class="auth">
+  <div class="tabs" data-t="0" role="tablist"><button id="tl" class="on" role="tab">Log in</button><button id="tr" role="tab">Register</button></div>
+  <form id="lf"><h1>Log in.</h1>
+    <label class="field"><span>Username or email</span><input class="input" name="username" autocomplete="username" required></label>
+    <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>
+    <div class="error" role="alert"></div><button class="btn btn-primary">Log in</button></form>
+  <form id="rf" hidden><h1>Register.</h1>
+    <div class="two"><label class="field"><span>First name</span><input class="input" name="firstName" required maxlength="50"></label>
+    <label class="field"><span>Last name</span><input class="input" name="lastName" required maxlength="50"></label></div>
+    <label class="field"><span>Username</span><input class="input" name="username" required pattern="[A-Za-z0-9_]{3,30}" title="3-30 letters, numbers or underscores" autocomplete="username"></label>
+    <label class="field"><span>Date of birth</span><input class="input" type="date" name="dob"></label>
+    <label class="field"><span>Email</span><input class="input" type="email" name="email" required autocomplete="email"></label>
+    <label class="field"><span>Password (8+ characters)</span><input class="input" type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="field"><span>Confirm password</span><input class="input" type="password" name="confirm" required autocomplete="new-password"></label>
+    <div class="error" role="alert"></div><button class="btn btn-primary">Create account</button></form>
+  <p class="center small muted" style="margin-top:22px"><a class="link" href="/admin-login.html">Admin login</a></p>
+</div></main>
+<script src="/js/app.js"></script>
+<script>
+const $=id=>document.getElementById(id), next=new URLSearchParams(location.search).get('next');
+const dest=next&&next.startsWith('/')&&!next.startsWith('//')?next:'/';
+function tab(r){$('lf').hidden=r;$('rf').hidden=!r;document.querySelector('.tabs').dataset.t=r?1:0;$('tl').className=r?'':'on';$('tr').className=r?'on':'';}
+$('tl').onclick=()=>tab(false);$('tr').onclick=()=>tab(true);
+if(new URLSearchParams(location.search).get('tab')==='register')tab(true);
+function wire(form,path,pre){form.addEventListener('submit',async e=>{e.preventDefault();
+  const err=form.querySelector('.error'),btn=form.querySelector('button');err.textContent='';
+  const d=Object.fromEntries(new FormData(form));
+  if(pre&&!pre(d)){err.textContent='Passwords do not match.';return}
+  btn.disabled=true;try{await SK.api(path,'POST',d);location.href=dest}catch(x){err.textContent=x.message;btn.disabled=false}})}
+wire($('lf'),'/auth/login');wire($('rf'),'/auth/register',d=>d.password===d.confirm);
+</script></body></html>
